@@ -1,0 +1,54 @@
+# Configuration fragments. Merge the individual keys into your existing
+# Home Assistant configuration instead of replacing its settings.
+rest_command:
+  care_circle_event:
+    url: !secret care_circle_events_url
+    method: POST
+    headers:
+      authorization: !secret care_circle_authorization
+    content_type: application/json
+    payload: >-
+      {{ {"event_id": event_id, "kind": kind, "occurred_at": occurred_at} | to_json }}
+
+automation:
+  - alias: 照应家里 · 转发活动线索
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.example_motion
+        from: "off"
+        to: "on"
+        id: motion
+      - trigger: state
+        entity_id: binary_sensor.example_presence
+        from: "off"
+        to: "on"
+        id: presence
+      - trigger: state
+        entity_id: binary_sensor.example_door
+        from: "off"
+        to: "on"
+        id: door_open
+    actions:
+      - action: rest_command.care_circle_event
+        data:
+          source_id: >-
+            {{ {"motion": "example-motion", "presence": "example-presence",
+                "door_open": "example-door"}[trigger.id] }}
+          event_id: "ha-{{ trigger.to_state.last_changed.strftime('%Y%m%d%H%M%S%f') }}"
+          kind: "{{ trigger.id }}"
+          occurred_at: "{{ trigger.to_state.last_changed.isoformat() }}"
+    mode: queued
+
+  # For an isolated test, fire care_circle_test_sos in Developer Tools > Events.
+  - alias: 照应家里 · 求助流程测试
+    triggers:
+      - trigger: event
+        event_type: care_circle_test_sos
+    actions:
+      - action: rest_command.care_circle_event
+        data:
+          source_id: example-sos-test
+          event_id: "{{ trigger.event.context.id }}"
+          kind: sos
+          occurred_at: "{{ trigger.event.time_fired.isoformat() }}"
+    mode: queued

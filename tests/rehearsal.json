@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "home": "演练之家",
+    "timezone": "Asia/Shanghai",
+    "observe_from": "07:00",
+    "observe_until": "20:00",
+    "quiet_minutes": 120,
+    "coverage_grace_minutes": 10,
+    "sources": [
+      {"id": "hall", "label": "客厅感应", "zone": "客厅", "kind": "pir", "primary": true},
+      {"id": "door", "label": "开门感应", "zone": "门口", "kind": "contact", "primary": false},
+      {"id": "help", "label": "求助按钮", "zone": "客厅", "kind": "button", "primary": false}
+    ]
+  },
+  "at": "2030-01-12T14:40:00+08:00",
+  "inputs": {
+    "motion": ["hall", "events", {"event_id": "motion-1", "kind": "motion", "occurred_at": "2030-01-12T10:20:00+08:00"}],
+    "door": ["door", "events", {"event_id": "door-1", "kind": "door_open", "occurred_at": "2030-01-12T14:28:00+08:00"}],
+    "fresh": ["hall", "coverage", {"start": "2030-01-12T00:00:00+08:00", "end": "2030-01-12T14:35:00+08:00"}],
+    "stale": ["hall", "coverage", {"start": "2030-01-12T00:00:00+08:00", "end": "2030-01-12T11:12:00+08:00"}],
+    "resume": ["hall", "coverage", {"start": "2030-01-12T13:00:00+08:00", "end": "2030-01-12T14:35:00+08:00"}],
+    "extend": ["hall", "coverage", {"start": "2030-01-12T14:35:00+08:00", "end": "2030-01-12T15:00:00+08:00"}],
+    "new": ["hall", "events", {"event_id": "motion-2", "kind": "motion", "occurred_at": "2030-01-12T14:12:00+08:00"}],
+    "sos": ["help", "events", {"event_id": "press-1", "kind": "sos", "occurred_at": "2030-01-12T14:36:00+08:00"}],
+    "night": ["help", "events", {"event_id": "press-2", "kind": "sos", "occurred_at": "2030-01-12T23:59:00+08:00"}]
+  },
+  "cases": [
+    {"id": "A", "use": ["motion", "fresh"], "observed": ["10:20", "14:35", "quiet", "12:20", "pending", false]},
+    {"id": "B", "use": ["motion", "stale"], "observed": ["10:20", "11:12", "gap", null, null, null]},
+    {"id": "C", "use": ["motion", "stale", "sos", "sos"], "observed": ["10:20", "11:12", "gap", "14:36", "pending", true]},
+    {"id": "D", "use": ["motion", "fresh", "door", "sos"], "observed": ["10:20", "14:35", "quiet", "14:36", "pending", true]},
+    {"id": "E", "use": ["motion", "stale", "resume"], "observed": ["10:20", "14:35", "gap", null, null, null]},
+    {"id": "F", "use": ["motion", "stale", "resume", "extend"], "at": "2030-01-12T15:05:00+08:00", "observed": ["10:20", "15:00", "quiet", "15:00", "pending", false]},
+    {"id": "G", "use": ["motion", "stale", "resume", "new"], "observed": ["14:12", "14:35", "recent", null, null, null]},
+    {"id": "H", "use": ["night"], "at": "2030-01-12T23:59:00+08:00", "observed": [null, null, "gap", "23:59", "pending", true]},
+    {"id": "I", "use": ["night"], "at": "2030-01-13T00:01:00+08:00", "observed": [null, null, "gap", "23:59", "pending", true]},
+    {"id": "J", "use": ["night"], "at": "2030-01-13T00:01:00+08:00", "day": "2030-01-12", "observed": [null, null, "gap", "23:59", "pending", true]}
+  ]
+}

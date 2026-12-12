@@ -1,0 +1,14 @@
+{
+  "home": "家里的近况",
+  "timezone": "Asia/Shanghai",
+  "observe_from": "07:00",
+  "observe_until": "20:00",
+  "quiet_minutes": 120,
+  "coverage_grace_minutes": 10,
+  "sources": [
+    {"id": "living-motion", "label": "人体传感器", "zone": "客厅", "kind": "pir", "primary": true},
+    {"id": "front-door", "label": "门窗传感器", "zone": "门口", "kind": "contact", "primary": false},
+    {"id": "garden-camera", "label": "院子摄像头", "zone": "室外", "kind": "camera", "primary": false},
+    {"id": "care-button", "label": "报平安按钮", "zone": "客厅", "kind": "button", "primary": false}
+  ]
+}
